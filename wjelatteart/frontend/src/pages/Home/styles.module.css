@@ -126,9 +126,29 @@
   padding: 0 clamp(18px, 5vw, 56px) 56px;
 }
 
+.sectionHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
 .sectionHeader h2 {
   margin: 0;
   font-size: clamp(1.8rem, 4vw, 3rem);
+}
+
+.favoriteHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  font-size: 0.85rem;
+  font-weight: 500;
 }
 
 .grid {

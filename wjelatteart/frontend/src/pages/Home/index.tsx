@@ -1,21 +1,31 @@
 import dayjs from "dayjs";
-import { ArrowRight, FolderOpen, PenLine } from "lucide-react";
+import { ArrowRight, FolderOpen, PenLine, Star } from "lucide-react";
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArtworkCard } from "../../components/common/ArtworkCard";
 import { ThemeToggle } from "../../components/common/ThemeToggle";
 import { APP_NAME, APP_TAGLINE, HOME_RECENT_LIMIT, ROUTES } from "../../constants/app";
 import { useArtworkStore } from "../../stores/useArtworkStore";
+import { Artwork } from "../../types/artwork";
 import styles from "./styles.module.css";
+
+const sortByFavoriteFirst = (left: Artwork, right: Artwork): number => {
+  if (left.isFavorite !== right.isFavorite) {
+    return left.isFavorite ? -1 : 1;
+  }
+  return dayjs(right.updatedAt).valueOf() - dayjs(left.updatedAt).valueOf();
+};
 
 export const Home = (): JSX.Element => {
   const navigate = useNavigate();
   const artworks = useArtworkStore((state) => state.artworks);
+  const toggleFavorite = useArtworkStore((state) => state.toggleFavorite);
+  const favoriteCount = useMemo(
+    () => artworks.filter((artwork) => artwork.isFavorite).length,
+    [artworks]
+  );
   const recentArtworks = useMemo(
-    () =>
-      [...artworks]
-        .sort((left, right) => dayjs(right.updatedAt).valueOf() - dayjs(left.updatedAt).valueOf())
-        .slice(0, HOME_RECENT_LIMIT),
+    () => [...artworks].sort(sortByFavoriteFirst).slice(0, HOME_RECENT_LIMIT),
     [artworks]
   );
 
@@ -54,8 +64,16 @@ export const Home = (): JSX.Element => {
 
       <section className={styles.recent}>
         <div className={styles.sectionHeader}>
-          <p>Recent</p>
-          <h2>最近作品</h2>
+          <div>
+            <p>Recent</p>
+            <h2>最近作品</h2>
+          </div>
+          {favoriteCount > 0 ? (
+            <span className={styles.favoriteHint}>
+              <Star size={14} fill="currentColor" aria-hidden="true" />
+              收藏作品优先展示
+            </span>
+          ) : null}
         </div>
         <div className={styles.grid}>
           {recentArtworks.map((artwork) => (
@@ -63,6 +81,7 @@ export const Home = (): JSX.Element => {
               key={artwork.id}
               artwork={artwork}
               onEdit={(artworkId) => navigate(`${ROUTES.editor}/${artworkId}`)}
+              onFavorite={toggleFavorite}
             />
           ))}
         </div>

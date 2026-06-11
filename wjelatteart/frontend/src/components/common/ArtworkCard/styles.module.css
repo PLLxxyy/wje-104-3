@@ -68,3 +68,33 @@
   color: var(--color-danger) !important;
 }
 
+.favoriteButton {
+  color: var(--color-text) !important;
+}
+
+.favoriteButtonActive {
+  color: var(--color-accent) !important;
+  border-color: var(--color-accent) !important;
+}
+
+.previewContainer {
+  position: relative;
+}
+
+.favoriteBadge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+  pointer-events: none;
+  z-index: 1;
+}
+

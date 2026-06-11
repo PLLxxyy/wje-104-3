@@ -52,6 +52,18 @@ export const DEFAULT_LAYER_NAMES = {
   accent: "点缀层"
 } as const;
 
+export const GALLERY_FILTER = {
+  all: "all",
+  favorites: "favorites",
+  nonFavorites: "nonFavorites"
+} as const;
+
+export const GALLERY_SORT = {
+  updatedAt: "updatedAt",
+  createdAt: "createdAt",
+  favoriteFirst: "favoriteFirst"
+} as const;
+
 export const UI_TEXT = {
   storageFull: "本地存储空间不足，请清理旧作品后重试。",
   storageReadFailed: "读取本地作品失败，已使用空列表继续。",
@@ -59,5 +71,11 @@ export const UI_TEXT = {
   saveSuccess: "作品已保存到本地。",
   loadTemplateSuccess: "预设模板已载入。",
   deleteLayerBlocked: "至少需要保留一个图层。",
-  canvasFailed: "画布渲染失败，请刷新页面后重试。"
+  canvasFailed: "画布渲染失败，请刷新页面后重试。",
+  filterAll: "全部",
+  filterFavorites: "已收藏",
+  filterNonFavorites: "未收藏",
+  sortByUpdated: "最近更新",
+  sortByCreated: "创建时间",
+  sortByFavorite: "收藏优先"
 } as const;

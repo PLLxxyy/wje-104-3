@@ -7,5 +7,6 @@ export interface Artwork {
   thumbnail: string;
   createdAt: string;
   updatedAt: string;
+  isFavorite: boolean;
 }
 

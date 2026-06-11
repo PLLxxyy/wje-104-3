@@ -18,6 +18,7 @@ interface ArtworkState {
   saveArtwork: (artwork: Artwork) => boolean;
   deleteArtwork: (artworkId: string) => boolean;
   getArtworkById: (artworkId: string) => Artwork | undefined;
+  toggleFavorite: (artworkId: string) => boolean;
   clearError: () => void;
 }
 
@@ -73,7 +74,8 @@ const createExampleArtworks = (): Artwork[] => {
       layers: leafLayers,
       thumbnail: safeThumbnail(leafLayers, leafTemplate.thumbnail),
       createdAt: dayjs().subtract(3, "day").toISOString(),
-      updatedAt: dayjs().subtract(3, "day").toISOString()
+      updatedAt: dayjs().subtract(3, "day").toISOString(),
+      isFavorite: false
     },
     {
       id: uuidv4(),
@@ -81,15 +83,24 @@ const createExampleArtworks = (): Artwork[] => {
       layers: swanLayers,
       thumbnail: safeThumbnail(swanLayers, swanTemplate.thumbnail),
       createdAt: dayjs().subtract(1, "day").toISOString(),
-      updatedAt: dayjs().subtract(1, "day").toISOString()
+      updatedAt: dayjs().subtract(1, "day").toISOString(),
+      isFavorite: false
     }
   ];
 };
 
+const migrateArtworks = (artworks: Artwork[]): Artwork[] =>
+  artworks.map((artwork) => ({
+    ...artwork,
+    isFavorite: artwork.isFavorite ?? false
+  }));
+
 const loadInitialArtworks = (): { artworks: Artwork[]; error?: string } => {
   const result = storage.getItem<Artwork[]>(STORAGE_KEYS.artworks, []);
   if (result.value.length > 0) {
-    return { artworks: result.value, error: result.error };
+    const migrated = migrateArtworks(result.value);
+    const writeResult = storage.setItem(STORAGE_KEYS.artworks, migrated);
+    return { artworks: migrated, error: result.error ?? writeResult.error };
   }
   const examples = createExampleArtworks();
   const writeResult = storage.setItem(STORAGE_KEYS.artworks, examples);
@@ -114,15 +125,30 @@ export const useArtworkStore = create<ArtworkState>((set, get) => ({
   lastError: initialState.error,
   saveArtwork: (artwork: Artwork): boolean => {
     const currentArtworks = get().artworks;
-    const nextArtworks = currentArtworks.some((item) => item.id === artwork.id)
-      ? currentArtworks.map((item) => (item.id === artwork.id ? artwork : item))
-      : [artwork, ...currentArtworks];
+    const existing = currentArtworks.find((item) => item.id === artwork.id);
+    const nextArtworks = existing
+      ? currentArtworks.map((item) =>
+          item.id === artwork.id
+            ? { ...artwork, isFavorite: item.isFavorite }
+            : item
+        )
+      : [{ ...artwork, isFavorite: false }, ...currentArtworks];
     const persisted = persistArtworks(nextArtworks);
     set(persisted);
     return persisted.lastError === undefined;
   },
   deleteArtwork: (artworkId: string): boolean => {
     const nextArtworks = get().artworks.filter((artwork) => artwork.id !== artworkId);
+    const persisted = persistArtworks(nextArtworks);
+    set(persisted);
+    return persisted.lastError === undefined;
+  },
+  toggleFavorite: (artworkId: string): boolean => {
+    const nextArtworks = get().artworks.map((artwork) =>
+      artwork.id === artworkId
+        ? { ...artwork, isFavorite: !artwork.isFavorite }
+        : artwork
+    );
     const persisted = persistArtworks(nextArtworks);
     set(persisted);
     return persisted.lastError === undefined;

@@ -188,7 +188,8 @@ export const Editor = (): JSX.Element => {
       layers: cloneLayers(layers),
       thumbnail,
       createdAt: existingArtwork?.createdAt ?? now,
-      updatedAt: now
+      updatedAt: now,
+      isFavorite: existingArtwork?.isFavorite ?? false
     };
     const saved = saveArtwork(artwork);
     if (!saved) {

@@ -12,6 +12,7 @@
   --color-border: oklch(0.78 0.04 72);
   --color-primary: oklch(0.39 0.078 45);
   --color-accent: oklch(0.54 0.09 158);
+  --color-accent-soft: color-mix(in oklch, oklch(0.54 0.09 158), transparent 88%);
   --color-danger: oklch(0.52 0.18 27);
   --color-button-text: oklch(0.98 0.012 84);
   --color-overlay: oklch(0.2 0.03 45);
@@ -32,6 +33,7 @@
   --color-border: oklch(0.42 0.042 54);
   --color-primary: oklch(0.6 0.1 159);
   --color-accent: oklch(0.69 0.12 186);
+  --color-accent-soft: color-mix(in oklch, oklch(0.69 0.12 186), transparent 85%);
   --color-danger: oklch(0.66 0.18 31);
   --color-button-text: oklch(0.17 0.026 45);
   --color-overlay: oklch(0.08 0.025 44);
